@@ -1,0 +1,1431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#05070f">
+  <meta name="description" content="A quiet, interactive mountain lake. Wander through moonlight, leave a ripple, and watch the world dissolve into dither.">
+  <title>Climbing into dither - A little escape</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%2305070f' d='M0 0h32v32H0z'/%3E%3Cpath fill='%23dfe6f0' d='M4 25 14 7l5 9 3-5 7 14H4Z'/%3E%3Cpath fill='%234a5a8a' d='m14 7 5 18H4Z'/%3E%3C/svg%3E">
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style>
+    :root { color-scheme: dark; --ink: #05070f; --paper: #dfe6f0; --muted: #a1adc4; --day-position: 0%; }
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: var(--ink); }
+    body { font-family: Arial, Helvetica, sans-serif; color: var(--paper); -webkit-font-smoothing: antialiased; }
+    button, input { font: inherit; }
+    button { color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    button:focus-visible, canvas:focus-visible { outline: 2px solid #e5c58e; outline-offset: 6px; }
+    button:disabled { cursor: not-allowed; opacity: .35; }
+    button { border-radius: 0; }
+    [hidden] { display: none !important; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    #experience { position: fixed; inset: 0; overflow: hidden; isolation: isolate; }
+    #landscape { display: block; width: 100%; height: 100%; image-rendering: pixelated; touch-action: none; outline-offset: -5px; }
+    .masthead { position: absolute; top: clamp(30px, 5.4vh, 58px); left: clamp(25px, 3.5vw, 58px); pointer-events: none; z-index: 2; }
+    h1 { margin: 0; font-size: clamp(56px, 5.9vw, 88px); font-weight: 800; line-height: .96; letter-spacing: -.063em; color: #f0f3f5; text-shadow: 0 2px 0 #05070f40; }
+    .signature { margin-top: 17px; width: 137px; height: 45px; opacity: .88; transform: rotate(-5deg); transform-origin: left center; }
+    .signature path { fill: none; stroke: #dfe6f0; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .signature .signature-flourish { stroke-width: 1; opacity: .65; }
+    .mono { font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace; font-size: 10px; font-weight: 400; letter-spacing: .13em; }
+    .sound-toggle { position: absolute; right: clamp(25px, 3.5vw, 58px); top: clamp(32px, 6vh, 63px); z-index: 3; display: flex; align-items: center; gap: 12px; min-height: 36px; padding: 5px 0 5px 10px; background: none; border: 0; color: #c2ccdf; transition: color .2s; }
+    .sound-toggle:hover { color: #fff; }
+    .sound-toggle svg { width: 19px; height: 19px; }
+    .sound-toggle .sound-waves { display: none; }
+    .sound-toggle[aria-pressed="true"] .sound-waves { display: block; }
+    .sound-toggle[aria-pressed="true"] .sound-cross { display: none; }
+    .sound-toggle[aria-pressed="true"] { color: #e5c58e; }
+    .time-control { position: absolute; z-index: 3; left: clamp(25px, 3.5vw, 58px); top: 39%; width: 52px; display: flex; flex-direction: column; align-items: center; }
+    .time-frame { position: relative; width: 52px; height: clamp(220px, 36vh, 345px); padding: 2px; background: #78849c99; clip-path: polygon(7px 0, calc(100% - 7px) 0, calc(100% - 7px) 3px, calc(100% - 3px) 3px, calc(100% - 3px) 7px, 100% 7px, 100% calc(100% - 7px), calc(100% - 3px) calc(100% - 7px), calc(100% - 3px) calc(100% - 3px), calc(100% - 7px) calc(100% - 3px), calc(100% - 7px) 100%, 7px 100%, 7px calc(100% - 3px), 3px calc(100% - 3px), 3px calc(100% - 7px), 0 calc(100% - 7px), 0 7px, 3px 7px, 3px 3px, 7px 3px); transition: background .25s; }
+    .time-frame:focus-within, .time-frame:hover { background: #c1cce0bb; }
+    .time-inside { height: 100%; display: flex; align-items: center; flex-direction: column; padding: 15px 0 13px; background: #080d15eb; clip-path: polygon(5px 0, calc(100% - 5px) 0, calc(100% - 5px) 3px, 100% 5px, 100% calc(100% - 5px), calc(100% - 5px) 100%, 5px 100%, 0 calc(100% - 5px), 0 5px, 5px 3px); }
+    .moon-icon { width: 24px; height: 24px; flex-shrink: 0; color: #e5d8b5; }
+    .sun-icon { width: 21px; height: 21px; flex-shrink: 0; color: #8d98ad; }
+    .range-area { width: 44px; flex: 1; position: relative; margin: 18px 0; }
+    .range-rail { position: absolute; top: 5px; bottom: 5px; left: calc(50% - 1px); width: 2px; background: #dfe6f0c9; box-shadow: 3px 0 0 #78849c30; }
+    .range-rail::before { content: ''; position: absolute; top: 0; bottom: 0; left: -9px; width: 3px; background: repeating-linear-gradient(to bottom, #8993a073 0, #8993a073 1px, transparent 1px, transparent 25%); }
+    .range-thumb { position: absolute; top: var(--day-position); left: 50%; width: 24px; height: 10px; background: #e9eef2; transform: translate(-50%, -50%); clip-path: polygon(3px 0, 21px 0, 21px 2px, 24px 2px, 24px 8px, 21px 8px, 21px 10px, 3px 10px, 3px 8px, 0 8px, 0 2px, 3px 2px); }
+    #time-slider { position: absolute; inset: 0; width: 44px; height: 100%; padding: 0; margin: 0; opacity: 0; cursor: ns-resize; writing-mode: vertical-lr; direction: ltr; touch-action: none; }
+    .time-caption { margin-top: 13px; font-size: 8px; letter-spacing: .16em; white-space: nowrap; color: #b1bcd2; text-shadow: 0 1px 5px #05070f; }
+    .footer { position: absolute; z-index: 3; bottom: max(30px, env(safe-area-inset-bottom)); left: clamp(25px, 3.5vw, 58px); right: clamp(25px, 3.5vw, 58px); display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .guide-trigger { display: flex; align-items: center; gap: 12px; padding: 8px 0; border: 0; background: none; color: #b6c0d3; text-align: left; transition: color .2s; }
+    .guide-trigger:hover { color: #f1f4f8; }
+    .guide-trigger svg { flex-shrink: 0; width: 20px; height: 24px; opacity: .8; }
+    .guide-label { font-size: 9px; letter-spacing: .12em; }
+    .guide-label .divider { display: inline-block; width: 1px; height: 9px; margin: 0 14px; vertical-align: -1px; background: #b6c0d34d; }
+    .pixel-setting { display: flex; align-items: center; gap: 16px; }
+    .pixel-label { color: #a5b0c7; font-size: 9px; letter-spacing: .15em; white-space: nowrap; }
+    .pixel-options { display: flex; padding: 3px; border: 1px solid #8998b04f; background: #05070f75; gap: 3px; }
+    .pixel-options button { min-width: 35px; min-height: 31px; border: 0; background: none; color: #b1bdd2; font-size: 11px; letter-spacing: -.025em; transition: background .2s, color .2s; }
+    .pixel-options button:hover { color: #fff; background: #4a5a8a44; }
+    .pixel-options button[aria-pressed="true"] { color: #111725; background: #dfe6f0; }
+    #pixel-cursor { position: fixed; left: 0; top: 0; width: 24px; height: 30px; pointer-events: none; z-index: 10; display: none; filter: drop-shadow(2px 2px 0 #05070f); }
+    #pixel-cursor svg { width: 100%; height: 100%; }
+    #pixel-cursor.is-water .cursor-tip { fill: #e5c58e; }
+    .loading { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; z-index: 5; background: #05070f; transition: opacity .8s ease; }
+    .loading.leaving { opacity: 0; pointer-events: none; }
+    .loading-mark { width: 24px; height: 24px; background: repeating-conic-gradient(#8998b0 0% 25%, transparent 0% 50%) 0 0 / 8px 8px; animation: breathe 1.8s steps(4) infinite; }
+    .loading p { color: #9ca9c2; font-size: 10px; letter-spacing: .16em; }
+    .error-message { position: absolute; z-index: 6; inset: 0; display: grid; place-content: center; padding: 35px; background: #05070f; text-align: center; }
+    .error-message h2 { font-size: 28px; letter-spacing: -.04em; margin: 0 0 14px; }
+    .error-message p { max-width: 350px; font-size: 14px; color: #a1adc4; line-height: 1.7; }
+    .error-message button { margin: 20px auto 0; padding: 12px 20px; border: 1px solid #8998b0; background: none; }
+    dialog { position: fixed; margin: auto; width: min(430px, calc(100vw - 40px)); max-height: calc(100dvh - 48px); padding: 34px; color: #dfe6f0; background: #0c1220; border: 1px solid #63718a; box-shadow: 6px 6px 0 #05070f80; }
+    dialog::backdrop { background: #03050bc9; }
+    dialog[open] { animation: arrive .25s ease both; }
+    .dialog-close { position: absolute; right: 13px; top: 13px; width: 34px; height: 34px; display: grid; place-items: center; background: none; border: 0; }
+    .dialog-close svg { width: 14px; height: 14px; }
+    .dialog-eyebrow { color: #a7b3ca; font-size: 9px; margin: 0 0 24px; }
+    dialog h2 { font-size: 29px; line-height: 1.1; letter-spacing: -.045em; font-weight: 700; margin: 0 0 13px; }
+    .dialog-intro { font-size: 13px; line-height: 1.7; color: #a1adc4; margin: 0 0 25px; }
+    .guide-list { margin: 0; }
+    .guide-list > div { padding: 12px 0; border-top: 1px solid #4a5a8a45; display: flex; justify-content: space-between; gap: 20px; font-size: 12px; }
+    .guide-list dt { color: #e1e7f1; }
+    .guide-list dd { margin: 0; color: #96a4bd; text-align: right; }
+    .dialog-bottom { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 24px; }
+    .reset-button { border: 1px solid #6d7a94; min-height: 42px; padding: 10px 14px; background: none; font-size: 10px; }
+    .reset-button:hover { background: #1a2340; }
+    .motion-button { border: 0; background: none; color: #a1adc4; font-size: 10px; padding: 12px 0; }
+    .motion-button[aria-pressed="true"] { color: #e5c58e; }
+    .keyboard-note { border-top: 1px solid #4a5a8a45; margin: 24px 0 0; padding-top: 15px; font-size: 10px; line-height: 1.8; color: #7989a5; }
+    .intro { opacity: 0; transform: translateY(7px); }
+    body.ready .intro { animation: arrive 1.2s .2s cubic-bezier(.2, .7, .2, 1) forwards; }
+    body.ready .time-control.intro { animation-delay: .55s; }
+    body.ready .footer.intro { animation-delay: .75s; }
+    @keyframes arrive { to { opacity: 1; transform: translateY(0); } }
+    @keyframes breathe { 50% { opacity: .25; } }
+    @media (pointer: fine) { body.ready #landscape { cursor: none; } }
+    @media (pointer: coarse) { #pixel-cursor { display: none !important; } .pixel-options button { min-width: 39px; min-height: 36px; } }
+    @media (min-width: 1700px) { .time-frame { width: 56px; } }
+    @media (max-width: 700px) {
+      .masthead { top: 32px; left: 25px; }
+      h1 { font-size: clamp(45px, 10.8vw, 67px); }
+      .signature { width: 119px; height: 39px; margin-top: 12px; }
+      .sound-toggle { top: 31px; right: 24px; min-height: 38px; min-width: 38px; justify-content: center; padding: 8px; }
+      .sound-label { display: none; }
+      .time-control { top: 38%; left: 25px; width: 46px; }
+      .time-frame { width: 46px; height: clamp(200px, 33vh, 290px); }
+      .time-inside { padding-top: 13px; padding-bottom: 11px; }
+      .moon-icon { width: 22px; height: 22px; }
+      .range-area { margin: 15px 0; }
+      .time-caption { font-size: 7px; }
+      .footer { left: 25px; right: 25px; bottom: max(25px, env(safe-area-inset-bottom)); gap: 14px; }
+      .guide-label { font-size: 8px; }
+      .guide-label .desktop-instruction, .guide-label .divider { display: none; }
+      .guide-trigger { gap: 8px; }
+      .pixel-setting { gap: 10px; }
+      .pixel-label { font-size: 8px; letter-spacing: .09em; }
+      .pixel-options { gap: 1px; }
+      .pixel-options button { min-width: 30px; }
+    }
+    @media (max-width: 420px) { .guide-label { display: none; } .guide-trigger { min-width: 40px; min-height: 44px; } .pixel-setting { gap: 12px; } }
+    @media (pointer: coarse) {
+      .pixel-options button { min-width: 40px; min-height: 40px; }
+      .sound-toggle { min-width: 44px; min-height: 44px; }
+      .dialog-close { width: 44px; height: 44px; top: 7px; right: 7px; }
+    }
+    @media (max-height: 580px) {
+      .masthead { top: 24px; } h1 { font-size: clamp(37px, 6vw, 47px); } .signature { margin-top: 8px; height: 29px; }
+      .time-control { top: 39%; } .time-frame { height: clamp(110px, 37vh, 175px); } .time-inside { padding: 10px 0; } .range-area { margin: 9px 0; }
+      .moon-icon, .sun-icon { width: 18px; height: 18px; }
+      .sound-toggle { top: 25px; } .footer { bottom: 20px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main id="experience" aria-label="Climbing into dither, an interactive mountainscape">
+    <canvas id="landscape" tabindex="0" aria-label="A pixel-dithered mountain lake. Drag to orbit, scroll or pinch to zoom, move over the water to leave ripples, and click a mountain to illuminate its ridge." aria-describedby="keyboard-help"></canvas>
+
+    <header class="masthead intro">
+      <h1>Climbing<br>into dither.</h1>
+      <svg class="signature" viewBox="0 0 140 46" role="img" aria-label="wander">
+        <path d="M5 21 C2 40 13 34 18 20 C13 37 23 35 29 20 C26 32 32 33 36 26 M49 22 C38 15 32 37 42 32 C49 29 51 18 48 21 C44 32 51 34 57 26 M57 21 L54 33 C60 23 67 16 66 25 L63 32 Q67 34 73 26 M87 24 C78 14 68 34 78 33 C85 32 88 15 93 7 C97 -2 88 10 86 26 C84 34 90 34 95 26 M95 26 C108 26 108 18 101 21 C92 25 91 37 105 32 L111 27 M111 27 L114 21 C117 18 109 33 113 32 C117 23 121 19 125 22 L131 25"/>
+        <path class="signature-flourish" d="M10 41 C39 35 78 40 124 35 M125 34 l8 -2"/>
+      </svg>
+    </header>
+
+    <button id="sound-toggle" class="sound-toggle intro mono" type="button" aria-label="Turn on ambient wind and water" aria-pressed="false" title="Ambient sound (M)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" shape-rendering="crispEdges" aria-hidden="true">
+        <path d="M3 9h4l5-4v14l-5-4H3z"/>
+        <path class="sound-cross" d="m17 9 5 6m0-6-5 6"/>
+        <path class="sound-waves" d="M16 8h2v8h-2m4-11h2v14h-2"/>
+      </svg>
+      <span class="sound-label">SOUND OFF</span>
+    </button>
+
+    <section class="time-control intro" aria-label="Time of day">
+      <div class="time-frame">
+        <div class="time-inside">
+          <svg class="moon-icon" viewBox="0 0 24 24" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">
+            <path d="M8 2h6v3H9v3H6v8h3v3h5v3H8v-2H5v-3H3V7h2V4h3zM19 4h2v3h3v2h-3v3h-2V9h-3V7h3z"/>
+          </svg>
+          <div class="range-area">
+            <div class="range-rail" aria-hidden="true"><span class="range-thumb"></span></div>
+            <input id="time-slider" type="range" min="0" max="100" step="1" value="0" aria-label="Time of day: moonlight at the top, dawn at the bottom" aria-orientation="vertical" aria-valuetext="Moonlit, 0 percent toward dawn">
+          </div>
+          <svg class="sun-icon" viewBox="0 0 24 24" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">
+            <path d="M11 1h2v4h-2zM11 19h2v4h-2zM1 11h4v2H1zM19 11h4v2h-4zM4 4h3v3H4zM17 4h3v3h-3zM4 17h3v3H4zM17 17h3v3h-3zM9 7h6v2h2v6h-2v2H9v-2H7V9h2z"/>
+          </svg>
+        </div>
+      </div>
+      <output id="time-caption" class="time-caption mono" for="time-slider">MOONLIT</output>
+    </section>
+
+    <footer class="footer intro">
+      <button id="guide-open" class="guide-trigger" type="button" aria-label="Open the interaction guide" title="How to wander (?)">
+        <svg viewBox="0 0 20 24" fill="none" stroke="currentColor" stroke-width="1" shape-rendering="crispEdges" aria-hidden="true">
+          <path d="M6 2h8v2h2v14h-2v3H6v-3H4V4h2zM10 3v6M8 23h4"/>
+        </svg>
+        <span class="guide-label mono"><span class="desktop-instruction">DRAG TO EXPLORE<span class="divider"></span></span><span id="input-hint">SCROLL TO WANDER</span></span>
+      </button>
+      <div class="pixel-setting">
+        <span id="pixel-label" class="pixel-label mono">PIXEL SIZE</span>
+        <div class="pixel-options mono" role="group" aria-labelledby="pixel-label">
+          <button type="button" data-pixel="2" aria-pressed="true" aria-label="Fine pixels, 2 times scale">2x</button>
+          <button type="button" data-pixel="3" aria-pressed="false" aria-label="Medium pixels, 3 times scale">3x</button>
+          <button type="button" data-pixel="4" aria-pressed="false" aria-label="Coarse pixels, 4 times scale">4x</button>
+        </div>
+      </div>
+    </footer>
+
+    <div id="pixel-cursor" aria-hidden="true">
+      <svg viewBox="0 0 24 30" fill="#05070f" shape-rendering="crispEdges">
+        <path d="M2 1h2v2h2v3h3v3h3v3h3v3h3v3h-8v3H8v4H5V5H2z" stroke="#dfe6f0" stroke-width="1.5"/>
+        <path class="cursor-tip" d="M10 19h3v3h2v4h-3v-3h-2z" fill="#dfe6f0"/>
+      </svg>
+    </div>
+
+    <div id="loading" class="loading" role="status">
+      <span class="loading-mark" aria-hidden="true"></span>
+      <p class="mono">FINDING A LITTLE STILLNESS</p>
+    </div>
+    <section id="error-message" class="error-message" hidden aria-live="assertive">
+      <h2>A little out of reach.</h2>
+      <p id="error-detail">This landscape needs WebGL. Please enable hardware acceleration in your browser and try again.</p>
+      <button id="retry-button" type="button">Try again</button>
+    </section>
+    <p id="live-status" class="sr-only" aria-live="polite"></p>
+    <p id="keyboard-help" class="sr-only">Keyboard: arrow keys orbit the scene. Plus and minus zoom. Space leaves a ripple near the boat. Enter lights the central ridge. R resets the view. M toggles ambient audio. Question mark opens the guide. The time slider and pixel controls are accessible with Tab.</p>
+    <noscript><div class="error-message"><h2>A little JavaScript, a little escape.</h2><p>Enable JavaScript to enter this interactive landscape.</p></div></noscript>
+  </main>
+
+  <dialog id="guide" aria-labelledby="guide-title">
+    <button id="guide-close" class="dialog-close" type="button" aria-label="Close guide">
+      <svg viewBox="0 0 14 14" stroke="currentColor" stroke-width="1.5" shape-rendering="crispEdges" aria-hidden="true"><path d="m2 2 10 10M12 2 2 12"/></svg>
+    </button>
+    <p class="dialog-eyebrow mono">A LITTLE ESCAPE / NO DESTINATION</p>
+    <h2>Take the long way.</h2>
+    <p class="dialog-intro">A small world made of mountains, moonlight, and a handful of colors. There's nothing to finish here.</p>
+    <dl class="guide-list">
+      <div><dt>Move across the water</dt><dd>Leave a ripple</dd></div>
+      <div><dt>Touch a mountain</dt><dd>Follow the light</dd></div>
+      <div><dt>Drag the landscape</dt><dd>Look around</dd></div>
+      <div><dt>Scroll or pinch</dt><dd>Wander closer</dd></div>
+      <div><dt>Slide the moon toward the sun</dt><dd>Let morning in</dd></div>
+    </dl>
+    <div class="dialog-bottom">
+      <button id="reset-view" class="reset-button mono" type="button">RESET VIEW</button>
+      <button id="motion-toggle" class="motion-button mono" type="button" aria-pressed="false">STILLNESS MODE: OFF</button>
+    </div>
+    <p class="keyboard-note mono">ARROWS look. + / - zoom. SPACE ripples. ENTER lights a ridge.<br>R resets. M toggles sound. Best enjoyed without a hurry.</p>
+  </dialog>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+  <script>
+  (() => {
+    'use strict';
+
+    // =====================================================================
+    // 01. SETUP: the scene and post-process run at reduced CSS-pixel resolution.
+    // CSS nearest-neighbor scaling is the only operation after quantization.
+    // =====================================================================
+    const $ = (selector) => document.querySelector(selector);
+    const canvas = $('#landscape');
+    const loading = $('#loading');
+    const liveStatus = $('#live-status');
+    const guide = $('#guide');
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const coarsePointer = matchMedia('(pointer: coarse)');
+    const state = {
+      day: 0, targetDay: 0, pixelSize: 2,
+      yaw: 0, targetYaw: 0, pitch: 0.0412, targetPitch: 0.0412,
+      distance: 97, targetDistance: 97, still: reducedMotion.matches,
+      time: 0, motionTime: 0, ready: false, failed: false, sound: false
+    };
+    try {
+      const saved = JSON.parse(localStorage.getItem('climbing-dither') || '{}');
+      if ([2, 3, 4].includes(saved.pixelSize)) state.pixelSize = saved.pixelSize;
+    } catch (_) { /* Storage is optional, including when opened as a local file. */ }
+
+    function announce(message) { liveStatus.textContent = message; }
+    function fail(message, error) {
+      state.failed = true;
+      loading.hidden = true;
+      $('#error-detail').textContent = message;
+      $('#error-message').hidden = false;
+      canvas.tabIndex = -1;
+      document.querySelectorAll('.masthead, .sound-toggle, .time-control, .footer').forEach((element) => { element.inert = true; });
+      $('#retry-button').focus({ preventScroll: true });
+      if (error) console.error('[Climbing into dither]', error);
+    }
+    $('#retry-button').addEventListener('click', () => location.reload());
+    if (!window.THREE) {
+      fail('The 3D library could not be loaded. Check your connection, then try again.');
+      return;
+    }
+
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance', stencil: false });
+    } catch (error) {
+      fail('This landscape needs WebGL. Enable hardware acceleration or try a WebGL-capable browser.', error);
+      return;
+    }
+    renderer.setPixelRatio(1);
+    renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
+    renderer.toneMapping = THREE.NoToneMapping;
+    renderer.setClearColor(0x05070f, 1);
+    renderer.debug.onShaderError = (gl, program, vertex, fragment) => {
+      console.error(gl.getProgramInfoLog(program), gl.getShaderInfoLog(vertex), gl.getShaderInfoLog(fragment));
+      throw new Error('A landscape shader could not be compiled.');
+    };
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(44, 1, 0.2, 800);
+    const reflectionCamera = new THREE.PerspectiveCamera(44, 1, 0.2, 800);
+    const lookAt = new THREE.Vector3(0, 4, -55);
+    const reflectedLookAt = new THREE.Vector3();
+    const reflectionMatrix = new THREE.Matrix4();
+    const textureBias = new THREE.Matrix4().set(
+      0.5, 0, 0, 0.5,
+      0, 0.5, 0, 0.5,
+      0, 0, 0.5, 0.5,
+      0, 0, 0, 1
+    );
+    const targetOptions = {
+      minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter,
+      format: THREE.RGBAFormat, type: THREE.UnsignedByteType,
+      depthBuffer: true, stencilBuffer: false, generateMipmaps: false
+    };
+    const sceneTarget = new THREE.WebGLRenderTarget(1, 1, targetOptions);
+    const reflectionTarget = new THREE.WebGLRenderTarget(1, 1, targetOptions);
+    const resolution = new THREE.Vector2(1, 1);
+    const shared = {
+      uTime: { value: 0 }, uMotionTime: { value: 0 }, uDay: { value: state.day },
+      uLightDirection: { value: new THREE.Vector3(0.3, 0.6, -0.7).normalize() },
+      uMoonPosition: { value: new THREE.Vector3(48, 54, -190) }
+    };
+
+    function seededRandom(seed) {
+      return () => {
+        seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+        let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+        t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+        return ((t ^ t >>> 14) >>> 0) / 4294967296;
+      };
+    }
+    const random = seededRandom(142857);
+    const noiseGLSL = `
+      float hash21(vec2 p) {
+        p = fract(p * vec2(123.34, 456.21));
+        p += dot(p, p + 45.32);
+        return fract(p.x * p.y);
+      }
+      float valueNoise(vec2 p) {
+        vec2 i = floor(p);
+        vec2 f = fract(p);
+        f = f * f * (3.0 - 2.0 * f);
+        return mix(mix(hash21(i), hash21(i + vec2(1.0, 0.0)), f.x),
+                   mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0)), f.x), f.y);
+      }
+      float fbm(vec2 p) {
+        return valueNoise(p) * 0.57 + valueNoise(p * 2.03 + 7.1) * 0.28
+             + valueNoise(p * 4.13 + 17.7) * 0.15;
+      }
+    `;
+    const worldVertex = `
+      varying vec3 vWorld;
+      varying vec3 vNormal;
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        vWorld = (modelMatrix * vec4(position, 1.0)).xyz;
+        vNormal = normalize(mat3(modelMatrix) * normal);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `;
+
+    // =====================================================================
+    // 02. TERRAIN GENERATION: seeded 2D simplex, ridged octaves, and four
+    // asymmetrical mountain profiles. All ranges are real, raycastable meshes.
+    // =====================================================================
+    class Simplex2D {
+      constructor(seed) {
+        const rand = seededRandom(seed);
+        const values = Array.from({ length: 256 }, (_, i) => i);
+        for (let i = 255; i > 0; i--) {
+          const j = Math.floor(rand() * (i + 1));
+          [values[i], values[j]] = [values[j], values[i]];
+        }
+        this.perm = new Uint16Array(512);
+        for (let i = 0; i < 512; i++) this.perm[i] = values[i & 255];
+        this.gradients = [[1,1],[-1,1],[1,-1],[-1,-1],[1,0],[-1,0],[1,0],[-1,0],[0,1],[0,-1],[0,1],[0,-1]];
+      }
+      noise(x, y) {
+        const F2 = 0.3660254037844386, G2 = 0.2113248654051871;
+        const skew = (x + y) * F2;
+        const i = Math.floor(x + skew), j = Math.floor(y + skew);
+        const unskew = (i + j) * G2;
+        const x0 = x - i + unskew, y0 = y - j + unskew;
+        const i1 = x0 > y0 ? 1 : 0, j1 = x0 > y0 ? 0 : 1;
+        const x1 = x0 - i1 + G2, y1 = y0 - j1 + G2;
+        const x2 = x0 - 1 + 2 * G2, y2 = y0 - 1 + 2 * G2;
+        const ii = i & 255, jj = j & 255, p = this.perm;
+        const contribution = (a, b, index) => {
+          let t = 0.5 - a * a - b * b;
+          if (t <= 0) return 0;
+          const g = this.gradients[index % 12];
+          t *= t;
+          return t * t * (g[0] * a + g[1] * b);
+        };
+        return 70 * (contribution(x0, y0, p[ii + p[jj]])
+          + contribution(x1, y1, p[ii + i1 + p[jj + j1]])
+          + contribution(x2, y2, p[ii + 1 + p[jj + 1]]));
+      }
+      ridged(x, y) {
+        let sum = 0, amplitude = 0.57;
+        for (let octave = 0; octave < 3; octave++) {
+          const ridge = 1 - Math.abs(this.noise(x, y));
+          sum += ridge * ridge * amplitude;
+          x = x * 2.07 + 3.3; y = y * 2.07 + 7.1; amplitude *= 0.48;
+        }
+        return sum;
+      }
+    }
+    const simplex = new Simplex2D(807);
+    const terrainMeshes = [];
+    const terrainDefinitions = [
+      { front: -139, depth: 31, haze: 1.0, seed: 23, peaks: [[-102,32,31],[-57,41,30],[-12,33,29],[35,38,31],[82,34,31],[117,30,23]] },
+      { front: -108, depth: 28, haze: 0.73, seed: 47, peaks: [[-102,27,29],[-63,35,27],[-29,28,22],[12,39,28],[53,32,26],[92,35,28]] },
+      { front: -77, depth: 26, haze: 0.35, seed: 71, peaks: [[-102,24,25],[-67,27,28],[-36,28,24],[-2,34,29],[40,29,27],[79,30,31],[112,27,26]] },
+      { front: -44, depth: 25, haze: 0.04, seed: 91, peaks: [[-110,28,29],[-77,27,28],[-43,23,31],[0,12,24],[36,21,30],[75,27,29],[110,24,26]] }
+    ];
+
+    function mountainProfile(x, definition) {
+      let height = 0;
+      for (const [center, peak, width] of definition.peaks) {
+        const side = x < center ? 1 : 0.82;
+        const shape = Math.max(0, 1 - Math.abs(x - center) / (width * side));
+        height = Math.max(height, peak * Math.pow(shape, 1.08));
+      }
+      const n = simplex.noise(x * 0.16, definition.seed) * 1.05
+        + simplex.noise(x * 0.43, definition.seed + 8) * 0.47
+        + simplex.noise(x * 1.1, definition.seed + 16) * 0.18;
+      return Math.max(0.8, 2.0 + height + n);
+    }
+    function terrainPoint(x, v, definition, destination = new THREE.Vector3()) {
+      const crest = 2 / 3;
+      const cross = v <= crest
+        ? Math.pow(Math.sin(v / crest * Math.PI / 2), 1.28)
+        : Math.pow(Math.cos((v - crest) / (1 - crest) * Math.PI / 2), 1.1);
+      const z = definition.front - v * definition.depth
+        + Math.sin(x * 0.047 + definition.seed) * 2.2 * Math.sin(v * Math.PI);
+      const gullies = simplex.ridged(x * 0.17 + v * 1.5, z * 0.19 + definition.seed);
+      const y = mountainProfile(x, definition) * cross
+        - gullies * cross * (1 - cross) * 7.0;
+      return destination.set(x, Math.max(0.025, y), z);
+    }
+
+    const terrainFragment = `
+      uniform float uTime;
+      uniform float uDay;
+      uniform float uDepth;
+      uniform vec3 uLightDirection;
+      uniform vec2 uPulse;
+      varying vec3 vWorld;
+      varying vec3 vNormal;
+      varying float vRidge;
+      ${noiseGLSL}
+      void main() {
+        vec3 n = normalize(vNormal);
+        float directLight = max(0.0, dot(n, uLightDirection));
+        vec3 bounceDirection = normalize(uLightDirection + vec3(0.0, 0.8, 1.25));
+        float bounce = max(0.0, dot(n, bounceDirection));
+        float stone = fbm(vWorld.xz * 0.37 + vec2(vWorld.y * 0.27, 0.0));
+        float strata = valueNoise(vec2(vWorld.x * 0.48 + vWorld.y * 0.38, vWorld.z * 0.12));
+        float gully = pow(max(0.0, 1.0 - abs(strata * 2.0 - 1.0)), 13.0);
+        float elevation = smoothstep(3.0, 23.0, vWorld.y);
+        float light = mix(0.018, 0.147, uDepth) + stone * 0.023;
+        light += directLight * (0.085 + uDay * 0.1) + bounce * 0.027;
+        light += gully * bounce * elevation * 0.14;
+        float fleck = step(0.977, hash21(floor(vWorld.xz * 6.0) + floor(vWorld.y * 4.0)));
+        light += fleck * elevation * (0.35 + bounce * 0.2) * (1.0 - uDepth * 0.6);
+        light += uDay * (0.07 + uDepth * 0.075);
+        float age = uTime - uPulse.y;
+        float pulseDistance = (abs(vWorld.x - uPulse.x) - age * 14.0) / 2.1;
+        float traveling = exp(-pulseDistance * pulseDistance);
+        float pulse = traveling * (1.0 - smoothstep(3.0, 6.0, age)) * step(0.0, age);
+        light += pulse * pow(vRidge, 12.0) * 0.42;
+        gl_FragColor = vec4(vec3(light), 1.0);
+      }
+    `;
+
+    for (const definition of terrainDefinitions) {
+      const columns = 360, rows = 30, width = 260;
+      const positions = [], ridgeWeights = [], indices = [];
+      const point = new THREE.Vector3();
+      for (let row = 0; row <= rows; row++) {
+        const v = row / rows;
+        for (let column = 0; column <= columns; column++) {
+          const x = (column / columns - 0.5) * width;
+          terrainPoint(x, v, definition, point);
+          positions.push(point.x, point.y, point.z);
+          ridgeWeights.push(Math.max(0, 1 - Math.abs(v - 2 / 3) * 4));
+          if (row < rows && column < columns) {
+            const a = row * (columns + 1) + column;
+            const b = a + 1, d = a + columns + 1, c = d + 1;
+            indices.push(a, b, d, b, c, d);
+          }
+        }
+      }
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      geometry.setAttribute('aRidge', new THREE.Float32BufferAttribute(ridgeWeights, 1));
+      geometry.setIndex(indices);
+      geometry.computeVertexNormals();
+      geometry.computeBoundingSphere();
+      const pulse = { value: new THREE.Vector2(0, -100) };
+      const material = new THREE.ShaderMaterial({
+        uniforms: { ...shared, uDepth: { value: definition.haze }, uPulse: pulse },
+        vertexShader: `
+          attribute float aRidge;
+          varying vec3 vWorld;
+          varying vec3 vNormal;
+          varying float vRidge;
+          void main() {
+            vWorld = (modelMatrix * vec4(position, 1.0)).xyz;
+            vNormal = normalize(mat3(modelMatrix) * normal);
+            vRidge = aRidge;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: terrainFragment,
+        side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1
+      });
+      const mountain = new THREE.Mesh(geometry, material);
+      mountain.userData.pulse = pulse;
+      scene.add(mountain);
+      terrainMeshes.push(mountain);
+
+      const ridgePositions = [], ridgeNormals = [];
+      for (let i = 0; i <= columns; i++) {
+        const x = (i / columns - 0.5) * width;
+        terrainPoint(x, 2 / 3, definition, point);
+        ridgePositions.push(point.x, point.y + 0.065, point.z);
+        const slope = (mountainProfile(x + 0.3, definition) - mountainProfile(x - 0.3, definition)) / 0.6;
+        const normal = new THREE.Vector3(-slope, 1, 0).normalize();
+        ridgeNormals.push(normal.x, normal.y, normal.z);
+      }
+      const ridgeGeometry = new THREE.BufferGeometry();
+      ridgeGeometry.setAttribute('position', new THREE.Float32BufferAttribute(ridgePositions, 3));
+      ridgeGeometry.setAttribute('aRidgeNormal', new THREE.Float32BufferAttribute(ridgeNormals, 3));
+      const ridgeMaterial = new THREE.ShaderMaterial({
+        uniforms: { ...shared, uDepth: { value: definition.haze }, uPulse: pulse },
+        vertexShader: `
+          attribute vec3 aRidgeNormal;
+          varying vec3 vWorld;
+          varying vec3 vRidgeNormal;
+          void main() {
+            vWorld = position;
+            vRidgeNormal = aRidgeNormal;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: `
+          uniform float uTime;
+          uniform float uDay;
+          uniform float uDepth;
+          uniform vec3 uLightDirection;
+          uniform vec2 uPulse;
+          varying vec3 vWorld;
+          varying vec3 vRidgeNormal;
+          ${noiseGLSL}
+          void main() {
+            float facing = 0.5 + 0.5 * dot(normalize(vRidgeNormal), uLightDirection);
+            float broken = 0.62 + 0.38 * valueNoise(vWorld.xz * 1.5);
+            float light = mix(0.9, 0.34, uDepth) * (0.7 + facing * 0.3) * broken;
+            light += pow(valueNoise(vWorld.xz * 0.62), 3.0) * 0.31 * (1.0 - uDepth);
+            light += uDay * 0.08;
+            float age = uTime - uPulse.y;
+            float pulseDistance = (abs(vWorld.x - uPulse.x) - age * 14.0) / 2.4;
+            float wave = exp(-pulseDistance * pulseDistance);
+            light += wave * (1.0 - smoothstep(3.0, 6.0, age)) * step(0.0, age) * 0.85;
+            gl_FragColor = vec4(vec3(light), 1.0);
+          }
+        `
+      });
+      scene.add(new THREE.Line(ridgeGeometry, ridgeMaterial));
+    }
+
+    // =====================================================================
+    // 03. SKY, MOON, MIST AND THE LONE BOAT. Their colors are also quantized
+    // by the final pass; nothing in the landscape bypasses the dither shader.
+    // =====================================================================
+    const sky = new THREE.Mesh(new THREE.SphereGeometry(420, 32, 20), new THREE.ShaderMaterial({
+      uniforms: shared, vertexShader: worldVertex,
+      fragmentShader: `
+        uniform float uDay;
+        uniform float uMotionTime;
+        uniform vec3 uMoonPosition;
+        varying vec3 vWorld;
+        ${noiseGLSL}
+        void main() {
+          vec3 direction = normalize(vWorld - cameraPosition);
+          float altitude = clamp(direction.y, 0.0, 1.0);
+          float night = mix(0.235, 0.065, smoothstep(0.0, 0.48, altitude));
+          float cloud = fbm(direction.xz * 5.0 + vec2(uMotionTime * 0.002, direction.y * 4.0));
+          night += (cloud - 0.5) * 0.024;
+          float halo = pow(max(0.0, dot(direction, normalize(uMoonPosition - cameraPosition))), 220.0);
+          float morning = 0.29 + (1.0 - smoothstep(0.0, 0.65, altitude)) * 0.16;
+          float light = mix(night, morning, uDay) + halo * 0.035;
+          gl_FragColor = vec4(vec3(light), 1.0);
+        }
+      `,
+      side: THREE.BackSide, depthWrite: false, depthTest: false
+    }));
+    sky.renderOrder = -1000;
+    sky.frustumCulled = false;
+    scene.add(sky);
+
+    const starPositions = [], starSeeds = [], starBrightness = [];
+    for (let i = 0; i < 2300; i++) {
+      const azimuth = random() * Math.PI * 2;
+      const y = 0.015 + random() * 0.985;
+      const horizontal = Math.sqrt(1 - y * y);
+      starPositions.push(Math.cos(azimuth) * horizontal * 370, y * 370, Math.sin(azimuth) * horizontal * 370);
+      starSeeds.push(random());
+      starBrightness.push(random());
+    }
+    const starGeometry = new THREE.BufferGeometry();
+    starGeometry.setAttribute('position', new THREE.Float32BufferAttribute(starPositions, 3));
+    starGeometry.setAttribute('aSeed', new THREE.Float32BufferAttribute(starSeeds, 1));
+    starGeometry.setAttribute('aBrightness', new THREE.Float32BufferAttribute(starBrightness, 1));
+    const stars = new THREE.Points(starGeometry, new THREE.ShaderMaterial({
+      uniforms: shared,
+      vertexShader: `
+        attribute float aSeed;
+        attribute float aBrightness;
+        varying float vSeed;
+        varying float vBrightness;
+        void main() {
+          vSeed = aSeed;
+          vBrightness = aBrightness;
+          gl_PointSize = 1.0;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform float uDay;
+        uniform float uMotionTime;
+        varying float vSeed;
+        varying float vBrightness;
+        void main() {
+          if (vSeed < uDay * 1.1) discard;
+          float twinkle = 0.9 + 0.1 * sin(uMotionTime * 0.55 + vSeed * 80.0);
+          float light = (0.42 + vBrightness * 0.55) * twinkle * (1.0 - uDay * 0.84);
+          gl_FragColor = vec4(vec3(light), 1.0);
+        }
+      `,
+      depthWrite: false
+    }));
+    stars.renderOrder = -900;
+    scene.add(stars);
+
+    const moon = new THREE.Mesh(new THREE.PlaneGeometry(8.4, 8.4), new THREE.ShaderMaterial({
+      uniforms: shared, vertexShader: worldVertex,
+      fragmentShader: `
+        uniform float uDay;
+        varying vec2 vUv;
+        ${noiseGLSL}
+        void main() {
+          vec2 p = (vUv - 0.5) * 2.0;
+          if (dot(p, p) > 1.0) discard;
+          float craters = valueNoise(p * 11.0) * 0.1 + valueNoise(p * 24.0) * 0.04;
+          float phase = smoothstep(-0.95, 0.35, p.x + 0.22 + sin(p.y * 3.0) * 0.09);
+          float brightness = 0.78 + phase * 0.19 - craters;
+          vec3 lunar = vec3(brightness, brightness * 0.93, brightness * 0.75);
+          gl_FragColor = vec4(mix(lunar, vec3(0.98, 0.82, 0.55), uDay), 1.0);
+        }
+      `,
+      side: THREE.DoubleSide
+    }));
+    moon.position.copy(shared.uMoonPosition.value);
+    scene.add(moon);
+    const moonLight = new THREE.DirectionalLight(0xdfe6f0, 1.1);
+    moonLight.position.copy(moon.position);
+    moonLight.target.position.set(0, 0, -65);
+    scene.add(moonLight, moonLight.target);
+
+    [-126, -94, -65].forEach((z, index) => {
+      const material = new THREE.ShaderMaterial({
+        uniforms: { ...shared, uOffset: { value: index * 19.7 } },
+        vertexShader: worldVertex,
+        fragmentShader: `
+          uniform float uMotionTime;
+          uniform float uDay;
+          uniform float uOffset;
+          varying vec2 vUv;
+          ${noiseGLSL}
+          void main() {
+            vec2 p = vec2(vUv.x * 10.0 - uMotionTime * 0.009 + uOffset, vUv.y * 3.0);
+            float mist = smoothstep(0.27, 0.8, fbm(p));
+            float edge = sin(vUv.y * 3.14159265);
+            float feather = edge * edge;
+            float alpha = mist * feather * (0.15 + uDay * 0.11);
+            gl_FragColor = vec4(vec3(0.35 + uDay * 0.12), alpha);
+          }
+        `,
+        transparent: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true
+      });
+      const mist = new THREE.Mesh(new THREE.PlaneGeometry(255, 9 + index * 1.5), material);
+      mist.position.set(0, 4.5 + index * 0.35, z);
+      scene.add(mist);
+    });
+
+    const inkMaterial = (brightness) => new THREE.MeshBasicMaterial({ color: new THREE.Color(brightness, brightness, brightness) });
+    const boat = new THREE.Group();
+    const hullShape = new THREE.Shape();
+    hullShape.moveTo(-2.1, 0.54);
+    hullShape.lineTo(2.0, 0.59);
+    hullShape.lineTo(1.53, 0.09);
+    hullShape.quadraticCurveTo(0, -0.06, -1.55, 0.1);
+    hullShape.lineTo(-2.1, 0.54);
+    const hullGeometry = new THREE.ExtrudeGeometry(hullShape, { depth: 0.72, bevelEnabled: false, steps: 1, curveSegments: 5 });
+    hullGeometry.translate(0, 0, -0.36);
+    const darkInk = inkMaterial(0.012);
+    boat.add(new THREE.Mesh(hullGeometry, darkInk));
+    const rimGeometry = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(-2.1, 0.56, 0.38), new THREE.Vector3(-0.8, 0.53, 0.38),
+      new THREE.Vector3(0.8, 0.56, 0.38), new THREE.Vector3(2.0, 0.61, 0.38)
+    ]);
+    boat.add(new THREE.Line(rimGeometry, new THREE.LineBasicMaterial({ color: new THREE.Color(0.64, 0.64, 0.64) })));
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.25, 0.48, 6), darkInk);
+    body.position.set(-0.52, 0.78, 0);
+    body.rotation.z = 0.17;
+    boat.add(body);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.16, 6, 5), darkInk);
+    head.position.set(-0.6, 1.13, 0);
+    boat.add(head);
+    const oarGeometry = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(-0.48, 0.85, 0.18), new THREE.Vector3(0.5, 0.43, 0.8), new THREE.Vector3(1.65, 0.09, 1.7)
+    ]);
+    boat.add(new THREE.Line(oarGeometry, new THREE.LineBasicMaterial({ color: new THREE.Color(0.25, 0.25, 0.25) })));
+    const lantern = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.21, 0.14), new THREE.MeshBasicMaterial({ color: new THREE.Color(1, 0.72, 0.3) }));
+    lantern.position.set(0.92, 0.74, 0.12);
+    boat.add(lantern);
+    boat.position.set(10, 0.10, -16);
+    boat.rotation.y = -0.13;
+    scene.add(boat);
+
+    // A sparse, low shoreline gives the distant ranges a readable sense of scale.
+    const treeGeometry = new THREE.ConeGeometry(0.48, 2.8, 5);
+    const trees = new THREE.InstancedMesh(treeGeometry, inkMaterial(0.026), 80);
+    const dummy = new THREE.Object3D();
+    for (let i = 0; i < 80; i++) {
+      const x = -110 + i * 2.8 + random() * 1.6;
+      const scale = 0.4 + random() * 0.7;
+      dummy.position.set(x, 1.4 * scale, -44.4 - random() * 2.0);
+      dummy.scale.set(scale, scale, scale);
+      dummy.rotation.y = random() * Math.PI;
+      dummy.updateMatrix();
+      trees.setMatrixAt(i, dummy.matrix);
+    }
+    trees.instanceMatrix.needsUpdate = true;
+    scene.add(trees);
+
+    // =====================================================================
+    // 04. WATER SHADER: planar mirrored render, vertical reflection stretch,
+    // horizontal broken bands, ambient waves, and twelve pooled cursor ripples.
+    // =====================================================================
+    const RIPPLE_COUNT = 12;
+    const ripples = Array.from({ length: RIPPLE_COUNT }, () => new THREE.Vector4(0, 0, -100, 0));
+    let rippleIndex = 0;
+    const waterUniforms = {
+      ...shared,
+      uReflection: { value: reflectionTarget.texture },
+      uReflectionMatrix: { value: reflectionMatrix },
+      uResolution: { value: resolution },
+      uReflectionHorizon: { value: 0.5 },
+      uHorizon: { value: 0.55 },
+      uMoonScreen: { value: new THREE.Vector2(0.67, 0.8) },
+      uRipples: { value: ripples }
+    };
+    const waterMaterial = new THREE.ShaderMaterial({
+      defines: { RIPPLE_COUNT }, uniforms: waterUniforms,
+      vertexShader: `
+        uniform mat4 uReflectionMatrix;
+        varying vec3 vWorld;
+        varying vec4 vReflection;
+        void main() {
+          vec4 world = modelMatrix * vec4(position, 1.0);
+          vWorld = world.xyz;
+          vReflection = uReflectionMatrix * world;
+          gl_Position = projectionMatrix * viewMatrix * world;
+        }
+      `,
+      fragmentShader: `
+        uniform sampler2D uReflection;
+        uniform float uTime;
+        uniform float uMotionTime;
+        uniform float uDay;
+        uniform float uReflectionHorizon;
+        uniform float uHorizon;
+        uniform vec2 uResolution;
+        uniform vec2 uMoonScreen;
+        uniform vec3 uLightDirection;
+        uniform vec4 uRipples[RIPPLE_COUNT];
+        varying vec3 vWorld;
+        varying vec4 vReflection;
+        ${noiseGLSL}
+        void main() {
+          vec2 p = vWorld.xz;
+          float t = uMotionTime;
+          vec2 screen = gl_FragCoord.xy / uResolution;
+          float depth = clamp((uHorizon - screen.y) / max(uHorizon, 0.1), 0.0, 1.0);
+          float row = floor(gl_FragCoord.y);
+          float streakNoise = hash21(vec2(row, floor(t * 1.5)));
+          float broad = fbm(vec2(p.x * 0.085, p.y * 0.11 - t * 0.028));
+          float wave = sin(p.y * 1.32 + broad * 6.0 + t * 0.5);
+          float smallWave = sin(p.y * 3.6 + p.x * 0.035 + broad * 9.0 - t * 0.37);
+          vec2 distortion = vec2(wave * 0.0037 + (streakNoise - 0.5) * 0.008,
+                                 smallWave * 0.0016);
+          float rippleLight = 0.0;
+          for (int i = 0; i < RIPPLE_COUNT; i++) {
+            float age = uTime - uRipples[i].z;
+            if (age > 0.0 && age < 6.0) {
+              vec2 delta = p - uRipples[i].xy;
+              float distanceToRipple = length(delta);
+              float front = distanceToRipple - age * 4.5;
+              float envelope = exp(-abs(front) * 1.55) * exp(-age * 0.55) * uRipples[i].w;
+              float ring = sin(front * 4.2) * envelope;
+              distortion += delta / max(distanceToRipple, 0.1) * ring * vec2(0.012, 0.004);
+              rippleLight += max(0.0, ring) * 0.27;
+            }
+          }
+          vec2 mirrorUv = vReflection.xy / vReflection.w;
+          mirrorUv.y = uReflectionHorizon + (mirrorUv.y - uReflectionHorizon) * 0.81;
+          mirrorUv += distortion * (0.7 + depth * 1.4);
+          mirrorUv = clamp(mirrorUv, vec2(0.002), vec2(0.998));
+          vec3 reflection = texture2D(uReflection, mirrorUv).rgb;
+          float bands = smoothstep(-0.6, 0.72, wave + smallWave * 0.22);
+          float scanline = mix(0.46, 1.0, step(0.26, streakNoise));
+          float reflectedLight = (0.61 + bands * 0.23) * scanline;
+          vec3 water = mix(vec3(0.036 + uDay * 0.095), reflection, reflectedLight);
+          float waveInk = pow(max(0.0, wave * 0.72 + smallWave * 0.28), 6.0);
+          water += vec3(waveInk * (0.055 + depth * 0.09) * (0.4 + broad));
+          water += vec3((broad - 0.45) * 0.035 + rippleLight);
+
+          // The rough specular path broadens toward the viewer, rather than
+          // reflecting the moon as an undisturbed circular sticker.
+          float center = uMoonScreen.x + sin(depth * 21.0 + t * 0.18) * depth * 0.013;
+          float width = 0.006 + depth * 0.046;
+          float acrossPath = (screen.x - center) / width;
+          float path = exp(-acrossPath * acrossPath);
+          float sparkle = pow(max(0.0, wave), 3.0) * (0.18 + streakNoise * 0.82);
+          float streak = path * sparkle * smoothstep(0.015, 0.19, depth);
+          streak *= (0.22 + depth * 0.72) * (0.7 + uLightDirection.y * 0.3);
+          water += vec3(0.95, 0.85, 0.65) * streak;
+          gl_FragColor = vec4(max(water, vec3(0.0)), 1.0);
+        }
+      `
+    });
+    const water = new THREE.Mesh(new THREE.PlaneGeometry(850, 850), waterMaterial);
+    water.rotation.x = -Math.PI / 2;
+    water.position.z = -80;
+    scene.add(water);
+
+    function addRipple(point, strength = 1) {
+      ripples[rippleIndex].set(point.x, point.z, state.time, strength);
+      rippleIndex = (rippleIndex + 1) % RIPPLE_COUNT;
+    }
+
+    // =====================================================================
+    // 05. DITHER POST-PROCESS. Edit these constants to change the entire look.
+    // The scene is radiance-like grayscale; R-B tags the rare warm highlights.
+    // The output is always one of four cool colors or the single amber color.
+    // =====================================================================
+    const postScene = new THREE.Scene();
+    const postCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    const postMaterial = new THREE.ShaderMaterial({
+      uniforms: { ...shared, uScene: { value: sceneTarget.texture }, uResolution: { value: resolution } },
+      vertexShader: `
+        varying vec2 vUv;
+        void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }
+      `,
+      fragmentShader: `
+        uniform sampler2D uScene;
+        uniform vec2 uResolution;
+        uniform float uDay;
+        uniform float uMotionTime;
+        varying vec2 vUv;
+
+        // NIGHT PALETTE: #05070f, #1a2340, #4a5a8a, #dfe6f0, #e5bd80.
+        const vec3 INK   = vec3(  5.0,   7.0,  15.0) / 255.0;
+        const vec3 BLUE  = vec3( 26.0,  35.0,  64.0) / 255.0;
+        const vec3 SLATE = vec3( 74.0,  90.0, 138.0) / 255.0;
+        const vec3 PAPER = vec3(223.0, 230.0, 240.0) / 255.0;
+        const vec3 AMBER = vec3(229.0, 189.0, 128.0) / 255.0;
+
+        // Dawn still has exactly five colors, interpolated from the night set.
+        const vec3 DAWN_INK   = vec3( 21.0,  27.0,  43.0) / 255.0;
+        const vec3 DAWN_BLUE  = vec3( 64.0,  76.0, 100.0) / 255.0;
+        const vec3 DAWN_SLATE = vec3(143.0, 156.0, 174.0) / 255.0;
+        const vec3 DAWN_PAPER = vec3(241.0, 233.0, 215.0) / 255.0;
+        const vec3 DAWN_AMBER = vec3(244.0, 201.0, 139.0) / 255.0;
+
+        // Explicit rows avoid dynamic matrix indexing on older WebGL drivers.
+        const vec4 BAYER_ROW_0 = vec4( 0.0,  8.0,  2.0, 10.0);
+        const vec4 BAYER_ROW_1 = vec4(12.0,  4.0, 14.0,  6.0);
+        const vec4 BAYER_ROW_2 = vec4( 3.0, 11.0,  1.0,  9.0);
+        const vec4 BAYER_ROW_3 = vec4(15.0,  7.0, 13.0,  5.0);
+        const vec3 LUMINANCE_STOPS = vec3(0.22, 0.51, 0.88);
+
+        float bayer4(vec2 pixel) {
+          vec2 cell = mod(floor(pixel), 4.0);
+          vec4 row = BAYER_ROW_0;
+          if (cell.y >= 1.0) row = BAYER_ROW_1;
+          if (cell.y >= 2.0) row = BAYER_ROW_2;
+          if (cell.y >= 3.0) row = BAYER_ROW_3;
+          float value = row.x;
+          if (cell.x >= 1.0) value = row.y;
+          if (cell.x >= 2.0) value = row.z;
+          if (cell.x >= 3.0) value = row.w;
+          return (value + 0.5) / 16.0;
+        }
+        ${noiseGLSL}
+        void main() {
+          vec2 pixel = floor(vUv * uResolution);
+          vec2 uv = (pixel + 0.5) / uResolution;
+          vec3 source = texture2D(uScene, uv).rgb;
+          float grain = hash21(pixel + vec2(floor(uMotionTime * 7.0), 37.0)) - 0.5;
+          float horizontalNoise = hash21(vec2(floor(pixel.y / 2.0), floor(uMotionTime * 2.0))) - 0.5;
+          float luminance = dot(source, vec3(0.299, 0.587, 0.114));
+          luminance += grain * 0.033 + horizontalNoise * 0.016;
+          vec2 vignette = vUv - 0.5;
+          luminance *= 1.0 - dot(vignette * vec2(0.85, 1.0), vignette) * 0.38;
+          luminance = max(0.0, luminance);
+          float threshold = (bayer4(pixel) - 0.5) * mix(1.0, 0.79, uDay) + 0.5;
+
+          vec3 c0 = mix(INK, DAWN_INK, uDay);
+          vec3 c1 = mix(BLUE, DAWN_BLUE, uDay);
+          vec3 c2 = mix(SLATE, DAWN_SLATE, uDay);
+          vec3 c3 = mix(PAPER, DAWN_PAPER, uDay);
+          vec3 result;
+          if (luminance < LUMINANCE_STOPS.x) {
+            result = mix(c0, c1, step(threshold, luminance / LUMINANCE_STOPS.x));
+          } else if (luminance < LUMINANCE_STOPS.y) {
+            float level = (luminance - LUMINANCE_STOPS.x) / (LUMINANCE_STOPS.y - LUMINANCE_STOPS.x);
+            result = mix(c1, c2, step(threshold, level));
+          } else {
+            float level = (luminance - LUMINANCE_STOPS.y) / (LUMINANCE_STOPS.z - LUMINANCE_STOPS.y);
+            result = mix(c2, c3, step(threshold, level));
+          }
+          float warmth = clamp((source.r - source.b) * 3.8, 0.0, 1.0);
+          if (warmth > threshold && luminance > 0.18) {
+            if (luminance > 0.45 || threshold < luminance * 1.6) result = mix(AMBER, DAWN_AMBER, uDay);
+          }
+          gl_FragColor = vec4(result, 1.0);
+        }
+      `,
+      depthTest: false, depthWrite: false
+    });
+    const postQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), postMaterial);
+    postQuad.frustumCulled = false;
+    postScene.add(postQuad);
+
+    // =====================================================================
+    // 06. CAMERA AND INPUT. Pointer events cover mouse, pen, and touch. Only
+    // clicks raycast the mountain meshes; water movement uses a cheap plane.
+    // =====================================================================
+    const raycaster = new THREE.Raycaster();
+    const pointerNDC = new THREE.Vector2();
+    const lakePlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+    const hitPoint = new THREE.Vector3();
+    const cursor = $('#pixel-cursor');
+    const pointers = new Map();
+    let gestureDistance = 0;
+    let multiTouch = false;
+    let clickStart = null;
+    let lastRippleTime = -10;
+    let lastRippleX = -1000, lastRippleY = -1000;
+    let viewportWidth = 1, viewportHeight = 1;
+    const clamp = THREE.MathUtils.clamp;
+
+    function setRay(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      pointerNDC.set((clientX - rect.left) / rect.width * 2 - 1, 1 - (clientY - rect.top) / rect.height * 2);
+      raycaster.setFromCamera(pointerNDC, camera);
+    }
+    function waterAt(clientX, clientY) {
+      setRay(clientX, clientY);
+      const hit = raycaster.ray.intersectPlane(lakePlane, hitPoint);
+      return hit && hit.z > -43.0 && hit.z < 110 && Math.abs(hit.x) < 200 ? hit : null;
+    }
+    function pointerSpacing() {
+      const [a, b] = [...pointers.values()];
+      return a && b ? Math.hypot(a.x - b.x, a.y - b.y) : 0;
+    }
+    function showCursor(event) {
+      if (event.pointerType === 'touch' || !state.ready) return;
+      cursor.style.display = 'block';
+      const x = Math.round(event.clientX / 2) * 2;
+      const y = Math.round(event.clientY / 2) * 2;
+      cursor.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+    }
+    canvas.addEventListener('pointerdown', (event) => {
+      if (event.button !== 0 && event.pointerType === 'mouse') return;
+      if (!state.ready || guide.open) return;
+      canvas.setPointerCapture(event.pointerId);
+      canvas.focus({ preventScroll: true });
+      pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      if (pointers.size === 1) {
+        clickStart = { x: event.clientX, y: event.clientY, moved: 0, at: performance.now() };
+        multiTouch = false;
+        const point = waterAt(event.clientX, event.clientY);
+        if (point) addRipple(point, 1.05);
+      } else {
+        multiTouch = true;
+        gestureDistance = pointerSpacing();
+      }
+      showCursor(event);
+    });
+    canvas.addEventListener('pointermove', (event) => {
+      if (!state.ready || guide.open) return;
+      showCursor(event);
+      const previous = pointers.get(event.pointerId);
+      if (previous) {
+        const dx = event.clientX - previous.x, dy = event.clientY - previous.y;
+        pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+        if (clickStart) clickStart.moved += Math.abs(dx) + Math.abs(dy);
+        if (pointers.size >= 2) {
+          const nextDistance = pointerSpacing();
+          if (gestureDistance > 0 && nextDistance > 0) {
+            state.targetDistance = clamp(state.targetDistance * gestureDistance / nextDistance, 76, 117);
+          }
+          gestureDistance = nextDistance;
+        } else if (!multiTouch) {
+          state.targetYaw = clamp(state.targetYaw - dx * 0.00115, -0.18, 0.18);
+          state.targetPitch = clamp(state.targetPitch + dy * 0.00065, 0.005, 0.11);
+        }
+      }
+      const point = waterAt(event.clientX, event.clientY);
+      cursor.classList.toggle('is-water', !!point);
+      const moved = Math.hypot(event.clientX - lastRippleX, event.clientY - lastRippleY);
+      if (point && pointers.size < 2 && state.time - lastRippleTime > 0.13 && moved > 7) {
+        addRipple(point, previous ? 0.75 : 0.62);
+        lastRippleTime = state.time;
+        lastRippleX = event.clientX; lastRippleY = event.clientY;
+      }
+    });
+    function endPointer(event, cancelled = false) {
+      const isClick = !cancelled && !multiTouch && clickStart && clickStart.moved < 7
+        && performance.now() - clickStart.at < 700;
+      if (isClick) {
+        setRay(event.clientX, event.clientY);
+        const hits = raycaster.intersectObjects(terrainMeshes, false);
+        const waterPoint = raycaster.ray.intersectPlane(lakePlane, hitPoint);
+        const waterDistance = waterPoint ? camera.position.distanceTo(waterPoint) : Infinity;
+        if (hits.length && hits[0].distance < waterDistance + 0.2) {
+          hits[0].object.userData.pulse.value.set(hits[0].point.x, state.time);
+          announce('A pulse of moonlight is traveling along the mountain ridge.');
+        } else if (waterPoint && waterPoint.z > -43) {
+          addRipple(waterPoint, 1.2);
+        }
+      }
+      pointers.delete(event.pointerId);
+      if (canvas.hasPointerCapture(event.pointerId)) canvas.releasePointerCapture(event.pointerId);
+      if (pointers.size === 0) { clickStart = null; multiTouch = false; gestureDistance = 0; }
+      if (event.pointerType === 'touch') cursor.style.display = 'none';
+    }
+    canvas.addEventListener('pointerup', (event) => endPointer(event));
+    canvas.addEventListener('pointercancel', (event) => endPointer(event, true));
+    canvas.addEventListener('lostpointercapture', (event) => {
+      pointers.delete(event.pointerId);
+      if (!pointers.size) { clickStart = null; multiTouch = false; }
+    });
+    window.addEventListener('blur', () => {
+      for (const id of pointers.keys()) {
+        if (canvas.hasPointerCapture(id)) canvas.releasePointerCapture(id);
+      }
+      pointers.clear(); clickStart = null; multiTouch = false; gestureDistance = 0;
+      cursor.style.display = 'none';
+    });
+    canvas.addEventListener('pointerleave', () => { cursor.style.display = 'none'; });
+    canvas.addEventListener('wheel', (event) => {
+      event.preventDefault();
+      const pixels = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? viewportHeight : 1);
+      state.targetDistance = clamp(state.targetDistance + pixels * 0.035, 76, 117);
+    }, { passive: false });
+
+    function resetView() {
+      state.targetYaw = 0; state.targetPitch = 0.0412; state.targetDistance = 97;
+      for (const ripple of ripples) ripple.z = -100;
+      for (const terrain of terrainMeshes) terrain.userData.pulse.value.y = -100;
+      announce('The view has returned to its starting point.');
+    }
+    window.addEventListener('keydown', (event) => {
+      const target = event.target;
+      if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target.isContentEditable) return;
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      const key = event.key.toLowerCase();
+      if (key === 'escape') cursor.style.display = 'none';
+      if (guide.open) return;
+      if (key === 'm') { event.preventDefault(); toggleAudio(); return; }
+      if (key === 'r') { resetView(); return; }
+      if (key === '?') { openGuide(); return; }
+      if (target !== canvas && target !== document.body) return;
+      if (target === canvas && key === ' ') {
+        event.preventDefault();
+        addRipple(hitPoint.set(boat.position.x, 0, boat.position.z + 4), 1.3);
+        announce('A ripple is spreading beside the boat.');
+      }
+      if (target === canvas && key === 'enter') {
+        event.preventDefault();
+        terrainMeshes[2].userData.pulse.value.set(0, state.time);
+        announce('Moonlight is traveling along the central ridge.');
+      }
+      if (['arrowleft', 'arrowright', 'arrowup', 'arrowdown', '+', '=', '-', '_'].includes(key)) event.preventDefault();
+      if (key === 'arrowleft') state.targetYaw = clamp(state.targetYaw + 0.025, -0.18, 0.18);
+      if (key === 'arrowright') state.targetYaw = clamp(state.targetYaw - 0.025, -0.18, 0.18);
+      if (key === 'arrowup') state.targetPitch = clamp(state.targetPitch + 0.009, 0.005, 0.11);
+      if (key === 'arrowdown') state.targetPitch = clamp(state.targetPitch - 0.009, 0.005, 0.11);
+      if (key === '+' || key === '=') state.targetDistance = clamp(state.targetDistance - 5, 76, 117);
+      if (key === '-' || key === '_') state.targetDistance = clamp(state.targetDistance + 5, 76, 117);
+    });
+
+    // =====================================================================
+    // 07. UI: smooth day/night transitions, crisp resolution presets, guide,
+    // and reduced-motion support. No additional resources or build tools.
+    // =====================================================================
+    function updateTimeControl() {
+      const value = Number($('#time-slider').value);
+      state.targetDay = value / 100;
+      document.documentElement.style.setProperty('--day-position', `${value}%`);
+      const caption = value < 27 ? 'MOONLIT' : value < 66 ? 'BLUE HOUR' : 'FIRST LIGHT';
+      $('#time-caption').textContent = caption;
+      $('#time-slider').setAttribute('aria-valuetext', `${caption.toLowerCase()}, ${value} percent toward dawn`);
+    }
+    const timeSlider = $('#time-slider');
+    timeSlider.addEventListener('input', updateTimeControl);
+    // Explicit pointer mapping keeps the vertical range consistent on older
+    // touch browsers, while the native input retains its accessible semantics.
+    function setTimeFromPointer(event) {
+      const rect = timeSlider.getBoundingClientRect();
+      timeSlider.value = String(Math.round(clamp((event.clientY - rect.top - 5) / (rect.height - 10), 0, 1) * 100));
+      updateTimeControl();
+    }
+    timeSlider.addEventListener('pointerdown', (event) => {
+      if (event.button !== 0 && event.pointerType === 'mouse') return;
+      event.preventDefault();
+      timeSlider.focus({ preventScroll: true });
+      timeSlider.setPointerCapture(event.pointerId);
+      setTimeFromPointer(event);
+    });
+    timeSlider.addEventListener('pointermove', (event) => {
+      if (timeSlider.hasPointerCapture(event.pointerId)) setTimeFromPointer(event);
+    });
+    function releaseTimePointer(event) {
+      if (timeSlider.hasPointerCapture(event.pointerId)) timeSlider.releasePointerCapture(event.pointerId);
+    }
+    timeSlider.addEventListener('pointerup', releaseTimePointer);
+    timeSlider.addEventListener('pointercancel', releaseTimePointer);
+    timeSlider.addEventListener('keydown', (event) => {
+      const increments = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1, PageUp: -10, PageDown: 10 };
+      let next = Number(timeSlider.value);
+      if (event.key in increments) next += increments[event.key];
+      else if (event.key === 'Home') next = 0;
+      else if (event.key === 'End') next = 100;
+      else return;
+      event.preventDefault();
+      timeSlider.value = String(clamp(next, 0, 100));
+      updateTimeControl();
+    });
+    updateTimeControl();
+
+    function updatePixelButtons() {
+      document.querySelectorAll('[data-pixel]').forEach((button) => {
+        button.setAttribute('aria-pressed', String(Number(button.dataset.pixel) === state.pixelSize));
+      });
+    }
+    document.querySelectorAll('[data-pixel]').forEach((button) => {
+      button.addEventListener('click', () => {
+        state.pixelSize = Number(button.dataset.pixel);
+        updatePixelButtons();
+        resize();
+        try { localStorage.setItem('climbing-dither', JSON.stringify({ pixelSize: state.pixelSize })); } catch (_) {}
+        announce(`Pixel size set to ${state.pixelSize} times scale.`);
+      });
+    });
+    updatePixelButtons();
+
+    function openGuide() {
+      cursor.style.display = 'none';
+      if (!guide.open) guide.showModal();
+    }
+    $('#guide-open').addEventListener('click', openGuide);
+    $('#guide-close').addEventListener('click', () => guide.close());
+    guide.addEventListener('click', (event) => {
+      const rect = guide.getBoundingClientRect();
+      if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) guide.close();
+    });
+    $('#reset-view').addEventListener('click', () => { resetView(); guide.close(); });
+    function updateMotionControl() {
+      $('#motion-toggle').setAttribute('aria-pressed', String(state.still));
+      $('#motion-toggle').textContent = `STILLNESS MODE: ${state.still ? 'ON' : 'OFF'}`;
+    }
+    $('#motion-toggle').addEventListener('click', () => {
+      state.still = !state.still;
+      updateMotionControl();
+      announce(state.still ? 'Ambient movement paused. Interactions are still available.' : 'Ambient movement resumed.');
+    });
+    reducedMotion.addEventListener('change', (event) => { state.still = event.matches; updateMotionControl(); });
+    updateMotionControl();
+    if (coarsePointer.matches) $('#input-hint').textContent = 'TOUCH THE WATER';
+
+    // =====================================================================
+    // 08. OPTIONAL AMBIENT AUDIO: locally synthesized wind and water. The
+    // AudioContext is created only after an explicit user action, never on load.
+    // =====================================================================
+    let audio = null;
+    let audioBusy = false;
+    let audioSuspendTimer = 0;
+    function createAudio() {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContext) throw new Error('Web Audio is not supported by this browser.');
+      const context = new AudioContext();
+      const master = context.createGain();
+      master.gain.value = 0;
+      master.connect(context.destination);
+      const seconds = 12, length = Math.floor(context.sampleRate * seconds);
+      const windBuffer = context.createBuffer(2, length, context.sampleRate);
+      const waterBuffer = context.createBuffer(2, length, context.sampleRate);
+      const noiseRandom = seededRandom(891);
+      const fadeSamples = Math.min(4096, Math.floor(length / 4));
+      for (let channel = 0; channel < 2; channel++) {
+        const windData = windBuffer.getChannelData(channel);
+        const waterData = waterBuffer.getChannelData(channel);
+        let last = 0;
+        for (let i = 0; i < length; i++) {
+          const white = noiseRandom() * 2 - 1;
+          last = (last + 0.02 * white) / 1.02;
+          windData[i] = last * 3.5;
+          waterData[i] = white * (0.6 + 0.15 * Math.sin(i / context.sampleRate * Math.PI / 3));
+        }
+        // Blend the tail into the head, then loop past that overlapped head.
+        for (let i = 0; i < fadeSamples; i++) {
+          const blend = i / fadeSamples;
+          const tail = length - fadeSamples + i;
+          windData[tail] = windData[tail] * (1 - blend) + windData[i] * blend;
+          waterData[tail] = waterData[tail] * (1 - blend) + waterData[i] * blend;
+        }
+      }
+      const wind = context.createBufferSource();
+      wind.buffer = windBuffer; wind.loop = true;
+      wind.loopStart = fadeSamples / context.sampleRate;
+      const windFilter = context.createBiquadFilter();
+      windFilter.type = 'lowpass'; windFilter.frequency.value = 530; windFilter.Q.value = 0.45;
+      const windGain = context.createGain(); windGain.gain.value = 0.4;
+      wind.connect(windFilter).connect(windGain).connect(master);
+      const windLfo = context.createOscillator(); windLfo.frequency.value = 0.055;
+      const windModulation = context.createGain(); windModulation.gain.value = 0.12;
+      windLfo.connect(windModulation).connect(windGain.gain);
+
+      const waterSound = context.createBufferSource();
+      waterSound.buffer = waterBuffer; waterSound.loop = true;
+      waterSound.loopStart = fadeSamples / context.sampleRate;
+      const waterFilter = context.createBiquadFilter();
+      waterFilter.type = 'bandpass'; waterFilter.frequency.value = 820; waterFilter.Q.value = 0.6;
+      const waterGain = context.createGain(); waterGain.gain.value = 0.025;
+      waterSound.connect(waterFilter).connect(waterGain).connect(master);
+      const waterLfo = context.createOscillator(); waterLfo.frequency.value = 0.19;
+      const waterModulation = context.createGain(); waterModulation.gain.value = 0.014;
+      waterLfo.connect(waterModulation).connect(waterGain.gain);
+      wind.start(); waterSound.start(); windLfo.start(); waterLfo.start();
+      return { context, master };
+    }
+    function updateAudioControl() {
+      const button = $('#sound-toggle');
+      button.setAttribute('aria-pressed', String(state.sound));
+      button.setAttribute('aria-label', state.sound ? 'Mute ambient wind and water' : 'Turn on ambient wind and water');
+      button.querySelector('.sound-label').textContent = state.sound ? 'SOUND ON' : 'SOUND OFF';
+    }
+    async function toggleAudio() {
+      if (audioBusy) return;
+      audioBusy = true;
+      clearTimeout(audioSuspendTimer);
+      try {
+        if (!audio) audio = createAudio();
+        state.sound = !state.sound;
+        if (state.sound) await audio.context.resume();
+        const now = audio.context.currentTime;
+        audio.master.gain.cancelScheduledValues(now);
+        audio.master.gain.setTargetAtTime(state.sound ? 0.38 : 0, now, 0.3);
+        if (!state.sound) audioSuspendTimer = setTimeout(() => { if (!state.sound) audio.context.suspend().catch(() => {}); }, 1600);
+        updateAudioControl();
+        announce(state.sound ? 'Ambient wind and water are on.' : 'Ambient sound is off.');
+      } catch (error) {
+        state.sound = false;
+        updateAudioControl();
+        announce('Ambient audio is unavailable. The landscape can still be enjoyed in silence.');
+        $('#sound-toggle').title = 'Audio unavailable in this browser';
+        console.warn('[Ambient audio]', error);
+      } finally { audioBusy = false; }
+    }
+    $('#sound-toggle').addEventListener('click', toggleAudio);
+
+    // =====================================================================
+    // 09. RENDER LOOP: reflection -> low-resolution scene -> Bayer palette.
+    // Shared render targets are reused, and hidden tabs do not render or play.
+    // =====================================================================
+    const moonScreen = new THREE.Vector3();
+    const projectedHorizon = new THREE.Vector3();
+    const reflectedHorizon = new THREE.Vector3();
+    const lightVector = new THREE.Vector3();
+    let frameId = 0;
+    let previousFrame = performance.now();
+    let resizeFrame = 0;
+
+    function resize() {
+      viewportWidth = window.innerWidth;
+      viewportHeight = window.innerHeight;
+      const width = Math.max(1, Math.ceil(viewportWidth / state.pixelSize));
+      const height = Math.max(1, Math.ceil(viewportHeight / state.pixelSize));
+      resolution.set(width, height);
+      renderer.setSize(width, height, false);
+      // Crop at most three CSS pixels rather than scale by a fractional amount.
+      // Exact integer upscaling preserves the palette on odd-sized viewports.
+      canvas.style.width = `${width * state.pixelSize}px`;
+      canvas.style.height = `${height * state.pixelSize}px`;
+      sceneTarget.setSize(width, height);
+      reflectionTarget.setSize(Math.max(1, Math.floor(width * 0.85)), Math.max(1, Math.floor(height * 0.85)));
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+      reflectionCamera.aspect = camera.aspect;
+      reflectionCamera.updateProjectionMatrix();
+    }
+    window.addEventListener('resize', () => {
+      cancelAnimationFrame(resizeFrame);
+      resizeFrame = requestAnimationFrame(resize);
+    });
+
+    function updateCamera(delta) {
+      const smooth = 1 - Math.exp(-delta * 8);
+      state.yaw += (state.targetYaw - state.yaw) * smooth;
+      state.pitch += (state.targetPitch - state.pitch) * smooth;
+      state.distance += (state.targetDistance - state.distance) * smooth;
+      const drift = state.still ? 0 : Math.sin(state.motionTime * 0.075) * 0.002;
+      const yaw = state.yaw + drift;
+      camera.position.set(
+        lookAt.x + Math.sin(yaw) * state.distance * Math.cos(state.pitch),
+        lookAt.y + Math.sin(state.pitch) * state.distance,
+        lookAt.z + Math.cos(yaw) * state.distance * Math.cos(state.pitch)
+      );
+      camera.lookAt(lookAt);
+      camera.updateMatrixWorld();
+
+      reflectionCamera.position.copy(camera.position);
+      reflectionCamera.position.y *= -1;
+      reflectedLookAt.copy(lookAt); reflectedLookAt.y *= -1;
+      reflectionCamera.up.set(0, -1, 0);
+      reflectionCamera.lookAt(reflectedLookAt);
+      reflectionCamera.updateMatrixWorld();
+      reflectionMatrix.copy(textureBias)
+        .multiply(reflectionCamera.projectionMatrix)
+        .multiply(reflectionCamera.matrixWorldInverse);
+
+      projectedHorizon.set(0, 0, -4000).project(camera);
+      reflectedHorizon.set(0, 0, -4000).project(reflectionCamera);
+      waterUniforms.uHorizon.value = projectedHorizon.y * 0.5 + 0.5;
+      waterUniforms.uReflectionHorizon.value = reflectedHorizon.y * 0.5 + 0.5;
+    }
+
+    function renderFrame(now) {
+      frameId = 0;
+      if (state.failed || document.hidden) return;
+      const delta = Math.min(Math.max((now - previousFrame) / 1000, 0), 0.05);
+      previousFrame = now;
+      state.time += delta;
+      if (!state.still) state.motionTime += delta;
+      state.day += (state.targetDay - state.day) * (1 - Math.exp(-delta * 4));
+      shared.uTime.value = state.time;
+      shared.uMotionTime.value = state.motionTime;
+      shared.uDay.value = state.day;
+      updateCamera(delta);
+
+      const portraitAdjustment = Math.min(1, camera.aspect / 0.95);
+      moon.position.set((48 - state.day * 68) * portraitAdjustment, 54 - state.day * 15, -190);
+      moon.quaternion.copy(camera.quaternion);
+      shared.uMoonPosition.value.copy(moon.position);
+      moonLight.position.copy(moon.position);
+      moonLight.intensity = 1.1 + state.day * 0.8;
+      lightVector.copy(moonLight.position).sub(moonLight.target.position).normalize();
+      shared.uLightDirection.value.copy(lightVector);
+      moonScreen.copy(moon.position).project(camera);
+      waterUniforms.uMoonScreen.value.set(moonScreen.x * 0.5 + 0.5, moonScreen.y * 0.5 + 0.5);
+      boat.position.x = 10 * portraitAdjustment;
+      boat.position.y = 0.1 + Math.sin(state.motionTime * 0.68) * 0.035;
+      boat.rotation.z = Math.sin(state.motionTime * 0.43) * 0.007;
+
+      try {
+        water.visible = false;
+        renderer.setRenderTarget(reflectionTarget);
+        renderer.render(scene, reflectionCamera);
+        water.visible = true;
+        renderer.setRenderTarget(sceneTarget);
+        renderer.render(scene, camera);
+        renderer.setRenderTarget(null);
+        renderer.render(postScene, postCamera);
+      } catch (error) {
+        water.visible = true;
+        renderer.setRenderTarget(null);
+        fail('Your browser could not render this landscape. Try updating your browser or enabling hardware acceleration.', error);
+        return;
+      }
+      if (!state.ready) {
+        state.ready = true;
+        document.body.classList.add('ready');
+        canvas.dataset.ready = 'true';
+        loading.classList.add('leaving');
+        setTimeout(() => { loading.hidden = true; }, 850);
+      }
+      frameId = requestAnimationFrame(renderFrame);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        cancelAnimationFrame(frameId); frameId = 0;
+        pointers.clear(); clickStart = null; multiTouch = false;
+        if (audio) audio.context.suspend().catch(() => {});
+      } else {
+        previousFrame = performance.now();
+        if (!frameId && !state.failed) frameId = requestAnimationFrame(renderFrame);
+        if (audio && state.sound && !state.failed) audio.context.resume().catch(() => {});
+      }
+    });
+    canvas.addEventListener('webglcontextlost', (event) => {
+      event.preventDefault();
+      cancelAnimationFrame(frameId);
+      if (audio) audio.context.suspend().catch(() => {});
+      fail('The graphics connection was interrupted. Try again to return to the lake.');
+    });
+
+    resize();
+    updateCamera(1);
+    frameId = requestAnimationFrame(renderFrame);
+  })();
+  </script>
+</body>
+</html>
