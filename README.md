@@ -15,16 +15,6 @@ Built with [Three.js](https://threejs.org/) and custom GLSL shaders in a single 
 - **Accessibility:** full keyboard controls, screen-reader labels, and a "stillness mode" that reduces motion.
 - **Responsive:** works with mouse, touch and keyboard.
 
-## Run it
-
-Open `index.html` in a modern browser. An internet connection is needed to load Three.js (r160) and Tailwind from their CDNs.
-
-If you'd rather serve it locally:
-
-```bash
-python3 -m http.server 8000
-# then visit http://localhost:8000
-```
 
 ## Controls
 
@@ -46,7 +36,3 @@ python3 -m http.server 8000
 - Vanilla JavaScript, HTML and CSS
 - Web Audio API
 - Tailwind CSS (browser build) for utilities
-
-## License
-
-Add a license of your choice (e.g. MIT) before publishing.
